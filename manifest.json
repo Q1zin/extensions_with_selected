@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Context Menu Test — All Item Types",
+  "version": "1.0.0",
+  "description": "Тестовое расширение: меню по ПКМ на иконке со всеми типами пунктов (normal, checkbox, radio, separator, вложенные подменю).",
+  "permissions": ["contextMenus", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "ПКМ по мне → тестовое меню"
+  }
+}
