@@ -17,6 +17,7 @@ const CTX = ["action"];
 //   type      — "normal" | "checkbox" | "radio" | "separator"
 //   checked   — для checkbox/radio
 //   enabled   — false → пункт недоступен
+//   visible   — false → пункт скрыт (в UI не показывается)
 //   children  — массив вложенных узлов (делает пункт подменю)
 const MENU = [
   { id: "root-normal", title: "Обычный пункт" },
@@ -40,6 +41,30 @@ const MENU = [
       { id: "t-radio-2", type: "radio", title: "Радио — вариант 2" },
       { id: "t-radio-3", type: "radio", title: "Радио — вариант 3" },
       { id: "t-radio-4", type: "radio", title: "Радио — вариант 4" },
+
+      // Проверка определения границ radio-групп: несколько групп подряд,
+      // разделённых сепаратором и обычным пунктом. Фронт должен вывести
+      // ТРИ независимые группы (в каждой свой checked), а не одну общую.
+      {
+        id: "rg",
+        title: "Radio: несколько групп подряд",
+        children: [
+          // Группа A
+          { id: "rg-a-1", type: "radio", title: "Группа A — 1", checked: true },
+          { id: "rg-a-2", type: "radio", title: "Группа A — 2" },
+          { id: "rg-a-3", type: "radio", title: "Группа A — 3" },
+          // Границу задаёт сепаратор
+          { id: "rg-sep", type: "separator" },
+          // Группа B
+          { id: "rg-b-1", type: "radio", title: "Группа B — 1" },
+          { id: "rg-b-2", type: "radio", title: "Группа B — 2", checked: true },
+          // Границу задаёт обычный пункт (без сепаратора)
+          { id: "rg-mid", title: "— обычный пункт между группами —" },
+          // Группа C
+          { id: "rg-c-1", type: "radio", title: "Группа C — 1", checked: true },
+          { id: "rg-c-2", type: "radio", title: "Группа C — 2" },
+        ],
+      },
     ],
   },
 
@@ -102,6 +127,18 @@ const MENU = [
       { id: "e-check-long", type: "checkbox", title: "Длинный чекбокс с очень подробным описанием действия", checked: true },
       { id: "e-disabled-check", type: "checkbox", title: "Недоступный чекбокс", checked: true, enabled: false },
       { id: "e-disabled-radio", type: "radio", title: "Недоступное радио", checked: true, enabled: false },
+
+      // Скрытые пункты (visible: false). В обычном UI Chrome они не
+      // показываются; проверяем, как их отдаёт/помечает фронт.
+      { id: "e-sep-hidden-before", type: "separator" },
+      { id: "e-visible-marker", title: "Видимый пункт (до скрытых)" },
+      { id: "e-hidden-normal", title: "Скрытый обычный пункт", visible: false },
+      { id: "e-hidden-check", type: "checkbox", title: "Скрытый чекбокс", checked: true, visible: false },
+      { id: "e-hidden-radio", type: "radio", title: "Скрытое радио", checked: true, visible: false },
+      { id: "e-hidden-submenu", title: "Скрытое подменю", visible: false, children: [
+        { id: "e-hidden-child", title: "Пункт внутри скрытого подменю" },
+      ] },
+      { id: "e-visible-after", title: "Видимый пункт (после скрытых)" },
     ],
   },
 
@@ -146,6 +183,7 @@ function createNode(node, parentId) {
   if (node.type !== "separator") props.title = node.title;
   if ("checked" in node) props.checked = node.checked;
   if ("enabled" in node) props.enabled = node.enabled;
+  if ("visible" in node) props.visible = node.visible;
 
   chrome.contextMenus.create(props);
 
